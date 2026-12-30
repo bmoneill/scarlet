@@ -18,7 +18,7 @@ setup.
 * GNU make
 * gcc and libc headers, for the programs that run during the build
 * x86\_64-linux-musl toolchain, with Linux headers
-* flex, bison, bc and perl
+* flex, bison and bc
 * libelf headers
 * wget and sha256sum
 * tar, xz and bzip2
