@@ -25,3 +25,10 @@ setup.
 
 * [Coreboot-supported mainboards](https://doc.coreboot.org/mainboard/index.html)
 * [Libreboot U-Boot Docs](https://libreboot.org/docs/uboot/uboot-x86.html)
+
+## License
+
+Copyright (c) 2022-2026 Ben O'Neill <ben@oneill.sh>. This work is released under
+the terms of the MIT License. See [LICENSE](LICENSE) for the license terms. It
+covers the files in this repository, not Linux and Busybox, which have their own
+licenses.
