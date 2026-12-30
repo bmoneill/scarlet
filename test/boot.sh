@@ -11,6 +11,7 @@ fail() {
 	exit 1
 }
 
+# QEMU exits with 0 on SIGTERM, so use SIGKILL to make a timeout an error.
 # The quotes keep the echoed command from matching. Repeat it until the shell is up.
 {
 	until grep -q shell-ok "$log"; do
@@ -18,8 +19,9 @@ fail() {
 		sleep 1
 	done
 	echo exit
-} | timeout "${1:-120}" qemu-system-x86_64 -kernel bzImage -initrd initrd.img \
-	-append "console=ttyS0 panic=-1" -no-reboot -display none -serial stdio >"$log"
+} | timeout -s KILL "${1:-120}" qemu-system-x86_64 -kernel bzImage \
+	-initrd initrd.img -append "console=ttyS0 panic=-1" -no-reboot \
+	-display none -serial stdio >"$log"
 status=$?
 
 cat "$log"
