@@ -1,0 +1,28 @@
+name: Boot test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  boot:
+    runs-on: ubuntu-24.04
+    # Alpine's native gcc is a musl toolchain, so no cross compiler is needed
+    container: alpine:3.22
+    timeout-minutes: 60
+    steps:
+      - name: Install dependencies
+        run: >
+          apk add --no-cache bison cpio elfutils-dev flex gcc linux-headers make
+          musl-dev openssl-dev perl qemu-system-x86_64
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: make -j"$(nproc)" CROSS_COMPILE=
+      - name: Boot
+        run: test/boot.sh
