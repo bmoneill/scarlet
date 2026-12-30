@@ -17,8 +17,8 @@ jobs:
     steps:
       - name: Install dependencies
         run: >
-          apk add --no-cache bison cpio elfutils-dev flex gcc linux-headers make
-          musl-dev openssl-dev perl qemu-system-x86_64
+          apk add --no-cache bison elfutils-dev flex gcc linux-headers make
+          musl-dev qemu-system-x86_64
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
