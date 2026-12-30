@@ -3,10 +3,13 @@
 include config.mk
 
 LINUX_MAJOR = $(shell echo $(LINUX_VER) | cut -d'.' -f1)
+CROSS_COMPILE = $(ARCH)-linux-musl-
 BUILD_DIR = build
 ETC_DIR = etc
 LINUX_DIR = $(BUILD_DIR)/linux-$(LINUX_VER)
 BUSYBOX_DIR = $(BUILD_DIR)/busybox-$(BUSYBOX_VER)
+
+export ARCH CROSS_COMPILE
 
 all: bzImage initrd.img
 
@@ -31,14 +34,16 @@ $(BUSYBOX_DIR)/Makefile: $(BUSYBOX_DIR).tar.bz2 cfg/busybox-$(BUSYBOX_VER).sha25
 	tar -xf $< -C $(BUILD_DIR)
 	touch $@
 
-bzImage: $(LINUX_DIR)/Makefile config.mk
-	cd $(LINUX_DIR) && $(MAKE) defconfig
+bzImage: $(LINUX_DIR)/Makefile cfg/linux-$(LINUX_VER) config.mk
+	cp cfg/linux-$(LINUX_VER) $(LINUX_DIR)/.config
+	cd $(LINUX_DIR) && $(MAKE) olddefconfig
 	cd $(LINUX_DIR) && $(MAKE)
 	cp $(LINUX_DIR)/arch/$(ARCH)/boot/bzImage .
 
+# The initrd has no shared libraries, so link statically whatever the config says
 busybox: $(BUSYBOX_DIR)/Makefile cfg/busybox-$(BUSYBOX_VER) config.mk
 	cp cfg/busybox-$(BUSYBOX_VER) $(BUSYBOX_DIR)/.config
-	cd $(BUSYBOX_DIR) && $(MAKE)
+	cd $(BUSYBOX_DIR) && $(MAKE) CONFIG_STATIC=y
 	cp $(BUSYBOX_DIR)/busybox .
 
 initrd.img: busybox $(ETC_DIR)/init
