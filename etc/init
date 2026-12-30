@@ -2,6 +2,8 @@
 mount -t sysfs sysfs /sys
 mount -t proc proc /proc
 mount -t devtmpfs udev /dev
+mkdir /dev/pts
+mount -t devpts devpts /dev/pts
 sysctl -w kernel.printk="2 4 1 7"
 clear
 setsid cttyhack sh
