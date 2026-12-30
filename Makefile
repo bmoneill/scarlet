@@ -47,15 +47,12 @@ busybox: $(BUSYBOX_DIR)/Makefile cfg/busybox-$(BUSYBOX_VER) config.mk
 	cp $(BUSYBOX_DIR)/busybox .
 
 initrd.img: busybox $(ETC_DIR)/init
-	mkdir -p $(BUILD_DIR)/initrd
-	cd $(BUILD_DIR)/initrd && mkdir -p bin dev proc sys
-	cp busybox $(BUILD_DIR)/initrd/bin
-	for f in $(shell ./$(BUILD_DIR)/initrd/bin/busybox --list) ; do \
-		ln -s /bin/busybox $(BUILD_DIR)/initrd/bin/$$f ; \
-	done
-	cp -fv $(ETC_DIR)/init $(BUILD_DIR)/initrd
-	chmod -R 777 $(BUILD_DIR)/initrd
-	find $(BUILD_DIR)/initrd | cpio -o -H newc >initrd.img
+	rm -rf $(BUILD_DIR)/initrd
+	mkdir -p $(BUILD_DIR)/initrd/dev $(BUILD_DIR)/initrd/proc $(BUILD_DIR)/initrd/sys
+	cd $(BUSYBOX_DIR) && $(MAKE) CONFIG_STATIC=y CONFIG_PREFIX=../initrd install
+	cp $(ETC_DIR)/init $(BUILD_DIR)/initrd
+	chmod 755 $(BUILD_DIR)/initrd/init
+	(cd $(BUILD_DIR)/initrd && find . | cpio -o -H newc -R 0:0) >$@
 
 clean:
 	rm -rf $(BUILD_DIR)
