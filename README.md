@@ -13,6 +13,28 @@ size must be anywhere between 2MB and 10MB.
 [This video](https://youtu.be/asnXWOUKhTA) has been very helpful in the initial
 setup.
 
+## Size and Boot Time
+
+Compared with [Tiny Core Linux](http://tinycorelinux.net/) 17.x, using the
+x86\_64 `vmlinuz64` and `corepure64.gz`:
+
+|                              | Scarlet | Tiny Core |
+|------------------------------|--------:|----------:|
+| Kernel                       | 2.03 MB |   7.50 MB |
+| Initrd                       | 0.68 MB |  18.38 MB |
+| Total                        | 2.71 MB |  25.87 MB |
+| Boot time, median of 10 runs |   1.3 s |     6.6 s |
+
+This isn't a like-for-like comparison: Tiny Core includes networking and more
+tools.
+
+Boot time runs from starting QEMU 10.0.0 until the system runs a command: typed
+into Scarlet's serial shell, or added to Tiny Core's `/opt/bootlocal.sh`. Both
+used `-m 256 -nic none` and `console=ttyS0 quiet`. QEMU emulated x86\_64 on an
+arm64 Mac without hardware acceleration, so compare the two times with each
+other rather than expecting them on real hardware. Firmware flash loading time
+isn't included.
+
 ## Build Requirements
 
 * GNU make
